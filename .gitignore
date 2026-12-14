@@ -25,3 +25,7 @@ logs/*
 
 # Preserve directory structure
 !.gitkeep
+
+# Generated reports
+reports/*
+!reports/.gitkeep
