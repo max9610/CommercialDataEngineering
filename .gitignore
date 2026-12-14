@@ -1,0 +1,27 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Credentials and environment variables
+.env
+.env.*
+!.env.example
+
+# Generated data
+data/raw/*
+data/processed/*
+data/rejected/*
+
+# Execution logs
+logs/*
+*.log
+
+# IDE settings
+.vscode/
+
+# Preserve directory structure
+!.gitkeep
