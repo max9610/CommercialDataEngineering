@@ -1,9 +1,25 @@
-import hashlib 
+
+import hashlib
 import json
-from decimal import Decimal
+
+from decimal import Decimal, ROUND_HALF_UP
+
 import pandas as pd
 
-def normalize_value(value):
+
+DECIMAL_SCALES = {
+    "ListPrice": 2,
+    "Rating": 2,
+    "GrossTotal": 2,
+    "NetTotal": 2,
+    "UnitPrice": 2,
+    "GrossSales": 2,
+    "DiscountPercentage": 2,
+    "NetSales": 2
+}
+
+
+def normalize_value(value, column=None):
 
     if pd.isna(value):
         return None
@@ -12,17 +28,28 @@ def normalize_value(value):
         return value
 
     if isinstance(value, (int, float, Decimal)):
-        return format(
-            Decimal(str(value)).normalize(),
-            "f"
-        )
+
+        number = Decimal(str(value))
+
+        if column in DECIMAL_SCALES:
+
+            scale = DECIMAL_SCALES[column]
+            precision = Decimal("1").scaleb(-scale)
+
+            number = number.quantize(
+                precision,
+                rounding=ROUND_HALF_UP
+            )
+
+        return format(number.normalize(), "f")
 
     return value
+
 
 def generate_hash(record):
 
     normalized = {
-        key: normalize_value(value)
+        key: normalize_value(value, key)
         for key, value in record.items()
     }
 
@@ -36,6 +63,7 @@ def generate_hash(record):
         serialized.encode("utf-8")
     ).hexdigest()
 
+
 if __name__ == "__main__":
 
     original = {
@@ -44,29 +72,36 @@ if __name__ == "__main__":
         "Stock": 50
     }
 
-    unchanged = original.copy()
-
     modified = original.copy()
     modified["Stock"] = 49
 
-    print("Original:", generate_hash(original))
-    print("Unchanged:", generate_hash(unchanged))
-    print("Modified:", generate_hash(modified))
-
     print(
-        "Same record:",
-        generate_hash(original) == generate_hash(unchanged)
+        "Identical records:",
+        generate_hash(original)
+        == generate_hash(original.copy())
     )
 
     print(
-        "Modified record:",
-        generate_hash(original) == generate_hash(modified)
+        "Modified records detected:",
+        generate_hash(original)
+        != generate_hash(modified)
     )
-    
-    print("\nNormalization test:")
 
     print(
-        generate_hash({"Price": 100})
-        == generate_hash({"Price": 100.0})
-        == generate_hash({"Price": Decimal("100.00")})
+        "Numeric normalization:",
+        normalize_value(100)
+        == normalize_value(100.0)
+        == normalize_value(Decimal("100.00"))
+    )
+
+    print(
+        "Decimal precision:",
+        normalize_value(99.94999999999999, "GrossSales")
+        == normalize_value(Decimal("99.95"), "GrossSales")
+    )
+
+    print(
+        "Real decimal change detected:",
+        generate_hash({"GrossSales": 99.95})
+        != generate_hash({"GrossSales": 99.96})
     )
