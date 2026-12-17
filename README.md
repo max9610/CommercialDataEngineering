@@ -194,7 +194,7 @@ The configuration prevents overlapping instances of the same scheduled task.
 
 Successful on-demand execution through Windows Task Scheduler was validated with a return code of `0x0`.
 
-The automatic time-based trigger is pending separate verification.
+The automatic time-based trigger was successfully validated on December 17, 2026. The pipeline started at 11:00:03 AM and completed at 11:00:27 AM, with a total execution time of 23.97 seconds, 1,410 unchanged records, and a successful Task Scheduler return code of 0x0.
 
 ## Testing and Validation
 
@@ -211,6 +211,7 @@ The automatic time-based trigger is pending separate verification.
 | Fault Injection | Controlled execution failure |
 | Failure Recovery | Successful execution after a simulated failure |
 | Task Scheduler | Successful on-demand execution |
+| Scheduled Trigger | Successful automatic execution at 11:00 AM |
 
 ### Validated Execution Results
 
